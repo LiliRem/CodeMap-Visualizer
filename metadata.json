@@ -1,0 +1,5 @@
+{
+  "name": "CodeMap Visualizer",
+  "description": "An interactive tool to render, analyze, and share structured CodeMap JSON data. It supports pasting JSON, viewing history, downloading, and sharing.",
+  "requestFramePermissions": []
+}

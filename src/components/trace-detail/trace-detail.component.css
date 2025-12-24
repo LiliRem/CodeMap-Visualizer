@@ -1,0 +1,62 @@
+
+/* Custom styles for rendered markdown content in Trace Guide */
+:host ::ng-deep .prose h1,
+:host ::ng-deep .prose h2,
+:host ::ng-deep .prose h3 {
+  color: #e2e8f0; /* slate-200 */
+  font-weight: 600;
+  margin-top: 1.5em;
+  margin-bottom: 0.75em;
+}
+
+:host ::ng-deep .prose h2 {
+    font-size: 1.1em;
+    border-bottom: 1px solid #334155; /* slate-700 */
+    padding-bottom: 0.25em;
+}
+
+:host ::ng-deep .prose p {
+    margin-bottom: 1em;
+    line-height: 1.6;
+}
+
+:host ::ng-deep .prose ul {
+  list-style-type: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1em;
+}
+
+:host ::ng-deep .prose li {
+  margin-bottom: 0.35rem;
+  color: #cbd5e1; /* slate-300 */
+}
+
+:host ::ng-deep .prose strong {
+    color: #38bdf8; /* cyan-400 */
+    font-weight: 600;
+}
+
+:host ::ng-deep .prose code {
+    background-color: #1e293b; /* slate-800 */
+    padding: 0.15rem 0.3rem;
+    border-radius: 0.25rem;
+    font-size: 0.85em;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    color: #7dd3fc; /* sky-300 */
+    border: 1px solid #334155;
+}
+
+:host ::ng-deep .prose pre {
+    background-color: #0f172a;
+    padding: 1rem;
+    border-radius: 0.5rem;
+    overflow-x: auto;
+    border: 1px solid #334155;
+}
+
+:host ::ng-deep .prose blockquote {
+    border-left: 4px solid #334155;
+    padding-left: 1rem;
+    font-style: italic;
+    color: #94a3b8;
+}
