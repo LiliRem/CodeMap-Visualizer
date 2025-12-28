@@ -23,7 +23,7 @@
         Get AI Prompt
       </button>
 
-      <button (click)="switchToImporter(true)" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-all shadow-sm">
+      <button (click)="openImportModal(true)" class="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg transition-all shadow-sm">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>
         New Import
       </button>
@@ -58,7 +58,7 @@
         }
       </div>
 
-      @if (viewMode() === 'viewer') {
+      @if (codemap()) {
         <div class="h-6 w-px bg-slate-700 mx-1"></div>
         <button (click)="downloadJson()" title="Download JSON" class="p-2 text-slate-300 hover:text-cyan-400 hover:bg-slate-800 rounded-lg transition-colors">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
@@ -72,57 +72,7 @@
 
   <!-- Main Content -->
   <main class="flex-grow overflow-hidden relative">
-    @if (viewMode() === 'importer') {
-      <div class="h-full overflow-auto bg-slate-950">
-        <div class="max-w-5xl mx-auto p-8 pt-12">
-            <div class="text-center mb-10">
-                <h2 class="text-3xl font-bold text-slate-100 tracking-tight">Import CodeMap</h2>
-                <p class="text-slate-400 mt-3 text-lg">Visualize your codebase architecture and execution flow.</p>
-            </div>
-            
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-1 shadow-xl">
-                <div class="bg-slate-950 rounded-xl border border-slate-800/50">
-                    <textarea 
-                        [ngModel]="jsonInput()" 
-                        (ngModelChange)="jsonInput.set($event)"
-                        class="w-full h-96 p-6 font-mono text-sm bg-transparent text-slate-300 placeholder-slate-600 focus:outline-none resize-none custom-scrollbar" 
-                        placeholder="// Paste your CodeMap JSON content here...">
-                    </textarea>
-                </div>
-            </div>
-
-            @if (inputError()) {
-            <div class="mt-6 flex items-start gap-3 p-4 bg-rose-950/20 border border-rose-900/50 rounded-xl text-rose-400">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                </svg>
-                <p class="text-sm font-medium">{{ inputError() }}</p>
-            </div>
-            }
-
-            <div class="mt-8 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex gap-3">
-                     <button (click)="triggerFileInput()" class="px-5 py-2.5 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 rounded-lg transition-all shadow-sm">
-                        Select File...
-                    </button>
-                    <button (click)="triggerFolderInput()" class="px-5 py-2.5 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 rounded-lg transition-all shadow-sm">
-                        Select Folder...
-                    </button>
-                     <button (click)="jsonInput.set(JSON.stringify(codemap(), null, 2))" class="px-5 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors">
-                        Load Example
-                    </button>
-                </div>
-               
-                <button (click)="processJsonInput()" class="px-8 py-2.5 font-semibold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 rounded-lg shadow-lg shadow-cyan-900/20 transition-all transform hover:-translate-y-0.5">
-                    Render Visualization
-                </button>
-            </div>
-            
-            <input type="file" #fileInput hidden accept=".json" (change)="onFileSelected($event)">
-            <input type="file" #folderInput hidden webkitdirectory (change)="onFolderSelected($event)">
-        </div>
-      </div>
-    } @else if (codemap(); as map) {
+    @if (codemap(); as map) {
       <app-codemap-viewer [codemap]="map"></app-codemap-viewer>
     } @else {
       <div class="flex flex-col items-center justify-center h-full text-slate-500">
@@ -130,8 +80,71 @@
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
         </svg>
         <p>No CodeMap loaded.</p>
-        <button (click)="switchToImporter()" class="mt-4 text-cyan-500 hover:text-cyan-400 font-medium">Start New Import</button>
+        <button (click)="openImportModal(true)" class="mt-4 text-cyan-500 hover:text-cyan-400 font-medium">Start New Import</button>
       </div>
     }
   </main>
+
+  <!-- Import Modal -->
+  @if (showImportModal()) {
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 md:p-8 animate-in fade-in duration-200">
+        <div class="bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-5xl h-full max-h-[85vh] flex flex-col overflow-hidden relative ring-1 ring-white/10">
+            <!-- Close Button -->
+             <button (click)="closeImportModal()" class="absolute top-4 right-4 p-2 text-slate-500 hover:text-white hover:bg-slate-800 rounded-lg transition-colors z-10">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- Modal Content (Previously Importer View) -->
+             <div class="h-full overflow-auto bg-slate-950/50 p-8 custom-scrollbar">
+                 <div class="max-w-3xl mx-auto pt-4">
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-slate-100 tracking-tight">Import CodeMap</h2>
+                        <p class="text-slate-400 mt-2">Paste your JSON or upload a file to visualize.</p>
+                    </div>
+                    
+                     <div class="bg-slate-950 rounded-xl border border-slate-800 focus-within:border-cyan-500/50 transition-colors shadow-inner">
+                        <textarea 
+                            [ngModel]="jsonInput()" 
+                            (ngModelChange)="jsonInput.set($event)"
+                            class="w-full h-80 p-6 font-mono text-sm bg-transparent text-slate-300 placeholder-slate-600 focus:outline-none resize-none custom-scrollbar" 
+                            placeholder="// Paste your CodeMap JSON content here...">
+                        </textarea>
+                    </div>
+
+                    @if (inputError()) {
+                        <div class="mt-4 flex items-start gap-3 p-4 bg-rose-950/20 border border-rose-900/50 rounded-xl text-rose-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+                            </svg>
+                            <p class="text-sm font-medium">{{ inputError() }}</p>
+                        </div>
+                    }
+
+                    <div class="mt-8 flex flex-wrap items-center justify-between gap-4 pb-10">
+                        <div class="flex gap-3">
+                             <button (click)="triggerFileInput()" class="px-5 py-2.5 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 rounded-lg transition-all shadow-sm">
+                                Select File...
+                            </button>
+                            <button (click)="triggerFolderInput()" class="px-5 py-2.5 text-sm font-medium text-slate-300 bg-slate-800 hover:bg-slate-700 border border-slate-700 hover:border-slate-600 rounded-lg transition-all shadow-sm">
+                                Select Folder...
+                            </button>
+                             <button (click)="jsonInput.set(JSON.stringify(codemap(), null, 2))" class="px-5 py-2.5 text-sm font-medium text-slate-400 hover:text-slate-200 transition-colors">
+                                Load Example
+                            </button>
+                        </div>
+                       
+                        <button (click)="processJsonInput()" class="px-8 py-2.5 font-semibold text-white bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 rounded-lg shadow-lg shadow-cyan-900/20 transition-all transform hover:-translate-y-0.5">
+                            Render Visualization
+                        </button>
+                    </div>
+                 </div>
+             </div>
+
+            <input type="file" #fileInput hidden accept=".json" (change)="onFileSelected($event)">
+            <input type="file" #folderInput hidden webkitdirectory (change)="onFolderSelected($event)">
+        </div>
+    </div>
+  }
 </div>

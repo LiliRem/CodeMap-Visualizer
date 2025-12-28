@@ -65,13 +65,15 @@ export class AppComponent implements OnInit {
   jsonInput = signal<string>('');
   inputError = signal<string | null>(null);
   
-  viewMode = signal<'importer' | 'viewer'>('viewer');
+  showImportModal = signal(false);
   showHistory = signal(false);
 
   history = this.historyService.history;
 
   fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
   folderInput = viewChild<ElementRef<HTMLInputElement>>('folderInput');
+
+  protected readonly JSON = JSON;
 
   ngOnInit() {
     this.codemap.set(selfCodeMap);
@@ -102,7 +104,7 @@ export class AppComponent implements OnInit {
       if (missingFields.length === 0) {
         this.codemap.set(parsed);
         this.historyService.addToHistory(parsed);
-        this.viewMode.set('viewer');
+        this.closeImportModal();
       } else {
         this.inputError.set(`Invalid CodeMap structure. Missing required fields: ${missingFields.join(', ')}.`);
       }
@@ -115,16 +117,20 @@ export class AppComponent implements OnInit {
   loadFromHistory(map: CodeMap) {
     this.codemap.set(map);
     this.showHistory.set(false);
-    this.viewMode.set('viewer');
+    this.closeImportModal();
   }
   
-  switchToImporter(clearInput: boolean = false) {
+  openImportModal(clearInput: boolean = false) {
     if (clearInput) {
         this.jsonInput.set('');
         this.inputError.set(null);
     }
-    this.viewMode.set('importer');
+    this.showImportModal.set(true);
     this.showHistory.set(false);
+  }
+
+  closeImportModal() {
+    this.showImportModal.set(false);
   }
 
   downloadJson() {
@@ -198,7 +204,8 @@ export class AppComponent implements OnInit {
       const content = e.target?.result as string;
       if (content) {
         this.jsonInput.set(content);
-        this.processJsonInput();
+        // Do not automatically process, let user review it in modal
+        // this.processJsonInput(); 
       } else {
         this.inputError.set(`Could not read file: ${file.name}`);
       }
@@ -209,6 +216,4 @@ export class AppComponent implements OnInit {
     };
     reader.readAsText(file);
   }
-
-  protected readonly JSON = JSON;
 }

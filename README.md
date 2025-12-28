@@ -1,6 +1,8 @@
 
 # CodeMap Visualizer
 
+[中文文档](README_zh-CN.md)
+
 CodeMap Visualizer is a modern, interactive web application designed to render, analyze, and share structured code analysis data. It transforms complex JSON data representing code execution flows and architecture into beautiful, easy-to-understand visual guides.
 
 Built with **Angular** (Zoneless, Signals), **Tailwind CSS**, and **Mermaid.js**.

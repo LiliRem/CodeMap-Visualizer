@@ -23,7 +23,7 @@ export class ScreenshotAnalyzerComponent {
       const traceData = this.trace();
       const container = this.svgContainer();
       if (traceData && container) {
-        // Short delay to ensure view is ready
+        // Short delay to ensure view is ready and container has dimensions
         setTimeout(() => {
              this.renderD3(traceData, container.nativeElement);
         }, 50);
@@ -33,47 +33,74 @@ export class ScreenshotAnalyzerComponent {
 
   downloadImage() {
     const svgElement = this.svgContainer()?.nativeElement.querySelector('svg');
-    if (!svgElement) return;
-
-    // Serialize SVG
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgElement);
-    
-    // Create canvas
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    const img = new Image();
-    
-    // Set dimensions based on SVG
-    const width = parseInt(svgElement.getAttribute('width'));
-    const height = parseInt(svgElement.getAttribute('height'));
-    // Multiply by 2 for retina/high-res export
-    const scale = 2;
-    canvas.width = width * scale;
-    canvas.height = height * scale;
-
-    if (ctx) {
-        ctx.scale(scale, scale);
+    if (!svgElement) {
+        console.error('SVG element not found for export.');
+        return;
     }
 
+    // 1. Get dimensions
+    const originalWidth = parseInt(svgElement.getAttribute('width') || '0');
+    const originalHeight = parseInt(svgElement.getAttribute('height') || '0');
+    
+    if (originalWidth === 0 || originalHeight === 0) return;
+
+    // 2. High-res scale factor
+    const scale = 2;
+
+    // 3. Clone node to modify for export without touching DOM
+    const clone = svgElement.cloneNode(true) as SVGElement;
+    
+    // 4. Update clone dimensions to scaled size (this ensures vectors render sharply)
+    clone.setAttribute('width', (originalWidth * scale).toString());
+    clone.setAttribute('height', (originalHeight * scale).toString());
+    clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+    
+    // 5. Serialize
+    const serializer = new XMLSerializer();
+    const svgString = serializer.serializeToString(clone);
+    
+    // 6. Create Blob URL
+    const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+
+    // 7. Canvas setup
+    const canvas = document.createElement('canvas');
+    canvas.width = originalWidth * scale;
+    canvas.height = originalHeight * scale;
+    const ctx = canvas.getContext('2d');
+
+    if (!ctx) {
+        URL.revokeObjectURL(url);
+        return;
+    }
+
+    // 8. Load Image and Draw
+    const img = new Image();
     img.onload = () => {
-      if(ctx) {
-        // Fill background with slate-950
-        ctx.fillStyle = '#020617'; 
-        ctx.fillRect(0, 0, width, height);
-        
-        ctx.drawImage(img, 0, 0);
-        
-        // Trigger download
-        const a = document.createElement('a');
-        a.download = `trace-analysis-${this.trace().id}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-      }
+      // Draw background
+      ctx.fillStyle = '#020617'; // slate-950
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      
+      // Draw image (it's already scaled via SVG attributes)
+      ctx.drawImage(img, 0, 0);
+      
+      // Clean up
+      URL.revokeObjectURL(url);
+      
+      // Download
+      const sanitizedId = (this.trace().id || 'trace').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+      const a = document.createElement('a');
+      a.download = `codemap_trace_${sanitizedId}.png`;
+      a.href = canvas.toDataURL('image/png');
+      a.click();
     };
     
-    // Load SVG into image
-    img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgString)));
+    img.onerror = (e) => {
+        console.error('Error generating image from SVG', e);
+        URL.revokeObjectURL(url);
+    };
+
+    img.src = url;
   }
 
   private renderD3(trace: Trace, container: HTMLElement) {
